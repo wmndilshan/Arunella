@@ -98,6 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUpWithEmail = async (email: string, pass: string, name: string, role: UserData['role'] = 'public', regNo?: string, centerId?: string, mobileNumber?: string) => {
+    const isSuperAdmin = email === 'itzmerandunu@gmail.com';
+    const finalRole = isSuperAdmin ? 'admin' : role;
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password: pass,
@@ -114,9 +117,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (error) throw error;
     if (!data.user) throw new Error("No user returned from signup");
-
-    const isSuperAdmin = email === 'itzmerandunu@gmail.com';
-    const finalRole = isSuperAdmin ? 'admin' : role;
     
     let batch = '';
     if (regNo && regNo.startsWith('E/')) {

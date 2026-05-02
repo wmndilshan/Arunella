@@ -92,3 +92,17 @@ export interface Product {
   image?: string;
   created_at?: string;
 }
+
+// Gallery Type
+export interface GalleryItem {
+  id: string;
+  title: string;
+  description?: string;
+  program_year: string;
+  category: 'musical-shows' | 'school-visits' | 'dramas' | 'other';
+  image_path: string;
+  image_url: string;
+  is_featured?: boolean;
+  created_by?: string;
+  created_at?: string;
+}

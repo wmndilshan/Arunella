@@ -56,15 +56,16 @@ export default function Dashboard() {
   const fetchDashboardData = async (year: string) => {
     setData(prev => ({ ...prev, loading: true }));
     try {
-      const [centersRes, studentsRes] = await Promise.all([
+      const [centersRes, studentsRes, eventsRes] = await Promise.all([
         supabase.from('centers').select('*').eq('program_year', year),
-        supabase.from('students').select('*, centers!inner(*)').eq('centers.program_year', year)
+        supabase.from('students').select('*, centers!inner(*)').eq('centers.program_year', year),
+        supabase.from('events').select('*').eq('program_year', year),
       ]);
       
       setData({
         centers: centersRes.data || [],
         students: studentsRes.data || [],
-        events: [], // Events not migrated yet
+        events: eventsRes.data || [],
         loading: false
       });
     } catch (error) {
