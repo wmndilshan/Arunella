@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   BarChart3, Bell, School, ClipboardList, Users, GraduationCap, 
   FileText, TrendingUp, Calendar, Ticket, ShoppingBag, DollarSign, 
-  Settings, Image as ImageIcon, Download, Plus, Database, Loader2,
+  Settings, Image as ImageIcon, Download, Plus, Loader2,
   MapPin, CheckCircle2, AlertCircle, Clock
 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
@@ -13,6 +13,11 @@ import { ADMIN_SIDEBAR_ITEMS, CIC_SIDEBAR_ITEMS } from '../../constants/sidebar'
 import AttendanceTab from '../../components/admin/AttendanceTab';
 import StudentsTab from '../../components/admin/StudentsTab';
 import TeacherVisitsTab from '../../components/admin/TeacherVisitsTab';
+import TestResultsTab from '../../components/admin/TestResultsTab';
+import GradeReportsTab from '../../components/admin/GradeReportsTab';
+import UserManagementTab from '../../components/admin/UserManagementTab';
+import GalleryManagementTab from '../../components/admin/GalleryManagementTab';
+import SettingsTab from '../../components/admin/SettingsTab';
 
 export default function Dashboard() {
   const { userData } = useAuth();
@@ -30,8 +35,6 @@ export default function Dashboard() {
   }, [userData]);
   const [selectedYear, setSelectedYear] = useState('2026');
   const [selectedLocation, setSelectedLocation] = useState('All');
-  const [isSeeding, setIsSeeding] = useState(false);
-  const [seedMessage, setSeedMessage] = useState('');
   const [isAddCenterModalOpen, setIsAddCenterModalOpen] = useState(false);
   const [isAddingCenter, setIsAddingCenter] = useState(false);
   const [newCenterData, setNewCenterData] = useState({
@@ -102,31 +105,6 @@ export default function Dashboard() {
       alert("Failed to add center. Please check permissions.");
     } finally {
       setIsAddingCenter(false);
-    }
-  };
-
-  const handleSeedDatabase = async () => {
-    setIsSeeding(true);
-    setSeedMessage('Seeding...');
-    try {
-      // Basic seeding for centers
-      const { error } = await supabase.from('centers').insert([
-        { name: 'Mandaramnuwara MV', location: 'Nuwara Eliya', program_year: '2025', coordinator_name: 'Amal P.' },
-        { name: 'Gampaha NS', location: 'Gampaha', program_year: '2025', coordinator_name: 'Buddhika R.' },
-        { name: 'Kandy Central School', location: 'Kandy', program_year: '2026', coordinator_name: 'Amal P.' },
-      ]);
-      
-      if (error) throw error;
-      
-      setSeedMessage('Success!');
-      fetchDashboardData(selectedYear); // Refresh data
-      setTimeout(() => setSeedMessage(''), 4000);
-    } catch (error: any) {
-      console.error('Error seeding database:', error);
-      setSeedMessage('Error: Check console');
-      setTimeout(() => setSeedMessage(''), 5000);
-    } finally {
-      setIsSeeding(false);
     }
   };
 
@@ -213,27 +191,21 @@ export default function Dashboard() {
             <p className="text-sm text-gray-500">Viewing data for the {selectedYear} academic year</p>
           </div>
           <div className="flex items-center gap-3">
-            {seedMessage && (
-              <span className={cn("text-sm font-bold", seedMessage.includes('Error') ? "text-red-500" : "text-green-600")}>
-                {seedMessage}
-              </span>
+            {userData?.role === 'admin' && activeTab === 'All Centers' && (
+              <button 
+                onClick={() => setIsAddCenterModalOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-[#0D1B2A] text-white rounded-xl text-sm font-medium hover:bg-[#1a2d45] transition-colors shadow-sm"
+              >
+                <Plus className="w-4 h-4" /> Add Center
+              </button>
             )}
-            {userData?.role === 'admin' && (
-              <>
-                <button 
-                  onClick={handleSeedDatabase}
-                  disabled={isSeeding}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#F4A228] text-[#0D1B2A] rounded-xl text-sm font-bold hover:bg-[#e0921f] transition-colors shadow-sm disabled:opacity-50"
-                >
-                  <Database className="w-4 h-4" /> {isSeeding ? 'Seeding...' : 'Seed Database'}
-                </button>
-                <button 
-                  onClick={() => setIsAddCenterModalOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#0D1B2A] text-white rounded-xl text-sm font-medium hover:bg-[#1a2d45] transition-colors shadow-sm"
-                >
-                  <Plus className="w-4 h-4" /> Add Center
-                </button>
-              </>
+            {(userData?.role === 'admin' || userData?.role === 'cic') && activeTab === 'Gallery' && (
+              <button
+                onClick={() => window.location.assign('/gallery')}
+                className="flex items-center gap-2 px-4 py-2 bg-[#0D1B2A] text-white rounded-xl text-sm font-medium hover:bg-[#1a2d45] transition-colors shadow-sm"
+              >
+                <ImageIcon className="w-4 h-4" /> Add Photo
+              </button>
             )}
           </div>
         </div>
@@ -410,6 +382,16 @@ export default function Dashboard() {
           <StudentsTab selectedYear={selectedYear} lockedCenterId={userData?.role === 'cic' ? userData.centerId : undefined} />
         ) : activeTab === 'Teacher Visits' ? (
           <TeacherVisitsTab />
+        ) : activeTab === 'Test Results' ? (
+          <TestResultsTab selectedYear={selectedYear} lockedCenterId={userData?.role === 'cic' ? userData.centerId : undefined} />
+        ) : activeTab === 'Grade Reports' ? (
+          <GradeReportsTab selectedYear={selectedYear} lockedCenterId={userData?.role === 'cic' ? userData.centerId : undefined} />
+        ) : activeTab === 'User Management' ? (
+          <UserManagementTab />
+        ) : activeTab === 'Gallery' ? (
+          <GalleryManagementTab />
+        ) : activeTab === 'Settings' ? (
+          <SettingsTab />
         ) : (
           <div className="flex flex-col items-center justify-center h-[60vh] text-gray-400 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <div className="text-6xl mb-4">🚧</div>

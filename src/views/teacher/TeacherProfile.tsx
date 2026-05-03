@@ -21,7 +21,7 @@ export default function TeacherProfile() {
         const { data: visitsData, error: visitsError } = await supabase
           .from('teacher_visits')
           .select('*')
-          .eq('teacher_id', userData.id)
+          .eq('teacher_id', userData.uid)
           .eq('status', 'confirmed')
           .order('date', { ascending: false });
           
